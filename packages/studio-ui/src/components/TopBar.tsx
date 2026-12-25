@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import {
-  Clapperboard,
   Download,
   FolderPlus,
-  Layers,
-  Radio,
+  Mic,
   Redo2,
   ScanEye,
-  Sparkles,
   Undo2,
 } from 'lucide-react';
-import { ART_DIRECTION_PRESETS, type ArtDirectionPresetId } from '@motionforge/shared';
 import { useStudioStore } from '../store.js';
 
-export const TopBar: React.FC = () => {
+const SWARM_DOTS = [
+  '#60A5FA', '#FB7185', '#FACC15', '#F472B6', '#D4F542', '#34D399',
+  '#38BDF8', '#F97316', '#E879F9', '#2DD4BF', '#A78BFA', '#FDE047',
+];
+
+export const TopBar: React.FC<{ onToggleDrawer: (d: 'tts' | 'qa') => void }> = ({ onToggleDrawer }) => {
   const {
     projects,
     project,
@@ -22,7 +23,6 @@ export const TopBar: React.FC = () => {
     openProject,
     setWorkspaceView,
     setShowNewModal,
-    applyArtPreset,
     updateProjectLocal,
     undo,
     redo,
@@ -32,138 +32,127 @@ export const TopBar: React.FC = () => {
   const [exportOpen, setExportOpen] = useState(false);
 
   return (
-    <header className="h-12 bg-[#0E1118] border-b border-slate-800/80 px-3 flex items-center justify-between gap-3 shrink-0">
+    <header className="h-11 bg-[#111215] border-b border-[#232429] px-3 flex items-center justify-between gap-3 shrink-0 text-xs">
+      {/* Left: Brand + Project + Menu */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2 text-cyan-400 font-bold tracking-tight shrink-0">
-          <Clapperboard className="w-5 h-5" />
-          <span className="text-sm uppercase tracking-wider">MotionForge</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="w-5 h-5 rounded bg-[#D4F542] text-zinc-950 font-black text-[11px] flex items-center justify-center">
+            M
+          </span>
+          <span className="font-mono font-bold text-zinc-100 tracking-tight text-xs">
+            motionforge studio
+          </span>
         </div>
 
         <select
-          className="bg-[#151A25] border border-slate-700/80 rounded px-2.5 py-1 text-xs text-slate-100 max-w-[220px] truncate"
+          className="bg-[#181A1F] border border-[#272930] rounded px-2 py-1 text-[11px] font-mono text-zinc-200 max-w-[190px] truncate outline-none"
           value={project?.id || ''}
           onChange={(e) => openProject(e.target.value)}
         >
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} ({p.skillBlueprint})
+              {p.name}
             </option>
           ))}
         </select>
 
         <button
           onClick={() => setShowNewModal(true)}
-          className="flex items-center gap-1.5 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-medium px-2.5 py-1 rounded transition cursor-pointer"
+          className="flex items-center gap-1 text-zinc-400 hover:text-white text-[11px] px-1.5 py-1 rounded hover:bg-[#1C1E24] cursor-pointer"
         >
-          <FolderPlus className="w-3.5 h-3.5" />
-          New / Import
+          <FolderPlus className="w-3.5 h-3.5" /> New
         </button>
 
-        <div className="flex items-center gap-1 border-l border-slate-800 pl-2">
-          <button
-            onClick={undo}
-            title="Undo"
-            className="p-1.5 rounded hover:bg-slate-800 text-slate-300 cursor-pointer"
-          >
+        <div className="flex items-center gap-0.5 border-l border-[#232429] pl-2">
+          <button onClick={undo} title="Undo" className="p-1 rounded hover:bg-[#1C1E24] text-zinc-400 hover:text-white cursor-pointer">
             <Undo2 className="w-3.5 h-3.5" />
           </button>
-          <button
-            onClick={redo}
-            title="Redo"
-            className="p-1.5 rounded hover:bg-slate-800 text-slate-300 cursor-pointer"
-          >
+          <button onClick={redo} title="Redo" className="p-1 rounded hover:bg-[#1C1E24] text-zinc-400 hover:text-white cursor-pointer">
             <Redo2 className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Workspace Mode Switcher: Editor | Caption Kits (15) | Effects Library (188) */}
-        <div className="flex items-center bg-[#151A25] border border-slate-700/80 rounded-lg p-0.5 text-[11px] font-medium ml-1">
+        {/* Clean Studio Mode Tabs */}
+        <nav className="flex items-center bg-[#181A1F] border border-[#26282F] rounded p-0.5 text-[11px] font-medium">
           {[
-            { id: 'editor', label: 'Studio Editor' },
+            { id: 'editor', label: 'Studio' },
             { id: 'caption-kits', label: 'Caption Kits (15)' },
             { id: 'effects-library', label: 'Effects Library (188)' },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setWorkspaceView(tab.id as any)}
-              className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+              className={`px-2.5 py-0.5 rounded transition cursor-pointer ${
                 workspaceView === tab.id
-                  ? 'bg-amber-400 text-slate-950 font-bold'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-zinc-100 text-zinc-950 font-bold'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               {tab.label}
             </button>
           ))}
-        </div>
+        </nav>
       </div>
 
-      <div className="flex items-center gap-2">
+      {/* Right: 12-Agent Swarm Dots + Aspect + AI TTS + QA + Chartreuse Export */}
+      <div className="flex items-center gap-2.5 shrink-0">
         {project && (
-          <>
-            <div className="hidden lg:flex items-center gap-1.5 bg-[#151A25] border border-slate-800 rounded px-2 py-1 text-[11px]">
-              <Sparkles className="w-3 h-3 text-amber-400" />
-              <select
-                className="bg-transparent text-slate-200 outline-none"
-                value={project.artDirection.preset}
-                onChange={(e) => applyArtPreset(e.target.value as ArtDirectionPresetId)}
-              >
-                {Object.keys(ART_DIRECTION_PRESETS).map((k) => (
-                  <option key={k} value={k} className="bg-[#151A25]">
-                    {k}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="hidden md:flex items-center gap-1 bg-[#151A25] border border-slate-800 rounded px-2 py-1 text-[11px]">
-              <Layers className="w-3 h-3 text-slate-400" />
-              <select
-                className="bg-transparent text-slate-200 outline-none"
-                value={`${project.width}x${project.height}`}
-                onChange={(e) => {
-                  const [w, h] = e.target.value.split('x').map(Number);
-                  updateProjectLocal((p) => ({ ...p, width: w, height: h }));
-                }}
-              >
-                <option value="1920x1080" className="bg-[#151A25]">16:9 (1080p)</option>
-                <option value="1080x1920" className="bg-[#151A25]">9:16 (Reel)</option>
-                <option value="1080x1080" className="bg-[#151A25]">1:1 (Square)</option>
-              </select>
-            </div>
-          </>
+          <select
+            className="hidden xl:block bg-[#181A1F] border border-[#272930] rounded px-2 py-1 text-[10.5px] font-mono text-zinc-300 outline-none"
+            value={`${project.width}x${project.height}`}
+            onChange={(e) => {
+              const [w, h] = e.target.value.split('x').map(Number);
+              updateProjectLocal((p) => ({ ...p, width: w, height: h }));
+            }}
+          >
+            <option value="1080x1920">9:16 · 1080×1920</option>
+            <option value="1920x1080">16:9 · 1920×1080</option>
+            <option value="1080x1080">1:1 · 1080×1080</option>
+          </select>
         )}
 
-        <div
-          className={`flex items-center gap-1.5 px-2 py-1 rounded text-[11px] font-mono border ${
-            wsConnected
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-          }`}
-          title="Real-time WebSocket bridge for Antigravity MCP commands"
-        >
-          <Radio className="w-3 h-3 animate-pulse" />
-          MCP {wsConnected ? 'LIVE' : 'OFFLINE'}
+        {/* 12-Agent Colored Swarm Status Dots (exact signature from reference!) */}
+        <div className="hidden lg:flex items-center gap-2 bg-[#16181D] border border-[#25272E] rounded-full px-2.5 py-1">
+          <div className="flex items-center -space-x-1">
+            {SWARM_DOTS.map((c, i) => (
+              <span
+                key={i}
+                style={{ backgroundColor: c }}
+                className="w-2.5 h-2.5 rounded-full border border-[#111215]"
+              />
+            ))}
+          </div>
+          <span className="font-mono text-[10px] text-zinc-300">
+            {wsConnected ? '12 agents ready · MCP' : 'MCP standby'}
+          </span>
         </div>
 
         <button
-          onClick={runQA}
-          className="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-medium px-2.5 py-1 rounded cursor-pointer"
+          onClick={() => onToggleDrawer('tts')}
+          className="flex items-center gap-1 px-2 py-1 rounded bg-[#181A1F] hover:bg-[#22252C] border border-[#272930] text-zinc-200 text-[11px] cursor-pointer"
         >
-          <ScanEye className="w-3.5 h-3.5" />
-          8-Still QA
+          <Mic className="w-3 h-3 text-emerald-400" /> AI TTS
+        </button>
+
+        <button
+          onClick={() => {
+            onToggleDrawer('qa');
+            runQA();
+          }}
+          className="flex items-center gap-1 px-2 py-1 rounded bg-[#181A1F] hover:bg-[#22252C] border border-[#272930] text-zinc-200 text-[11px] cursor-pointer"
+        >
+          <ScanEye className="w-3 h-3 text-amber-400" /> QA
         </button>
 
         <div className="relative">
           <button
             onClick={() => setExportOpen((v) => !v)}
-            className="flex items-center gap-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded cursor-pointer"
+            className="flex items-center gap-1.5 bg-[#D4F542] hover:bg-[#e1fc66] text-zinc-950 text-[11px] font-extrabold px-3.5 py-1.5 rounded cursor-pointer tracking-tight"
           >
-            <Download className="w-3.5 h-3.5" />
-            Export
+            <Download className="w-3.5 h-3.5" /> Export
           </button>
           {exportOpen && (
-            <div className="absolute right-0 mt-1.5 w-52 bg-[#131824] border border-slate-700 rounded-lg shadow-2xl p-1.5 z-50">
+            <div className="absolute right-0 mt-1.5 w-56 bg-[#16181D] border border-[#2C2E36] rounded-lg shadow-2xl p-1.5 z-50">
               {[
                 { id: 'mp4_bt709', label: 'MP4 H.264 (bt709 Master)' },
                 { id: 'webm_alpha', label: 'WebM VP9 (Transparent Alpha)' },
@@ -174,9 +163,10 @@ export const TopBar: React.FC = () => {
                   key={fmt.id}
                   onClick={() => {
                     setExportOpen(false);
+                    onToggleDrawer('qa');
                     startRender(fmt.id as any);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-cyan-500/20 text-xs text-slate-200 cursor-pointer"
+                  className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[#D4F542] hover:text-zinc-950 text-xs text-zinc-200 font-medium cursor-pointer"
                 >
                   {fmt.label}
                 </button>

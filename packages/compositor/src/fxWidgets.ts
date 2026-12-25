@@ -17,6 +17,7 @@ import {
   drawPortraitPullQuote,
   drawRealSatelliteMap,
 } from './cinemaAssets.js';
+import { drawSwissEditorialPoster } from './swissPoster.js';
 
 export interface FXDrawContext {
   ctx: CanvasRenderingContext2D;
@@ -1075,6 +1076,18 @@ export function drawFXLayer(dc: FXDrawContext): RenderedBBox | null {
       bboxY = y - 30 * s;
       bboxW = totalW + 160 * s;
       bboxH = 100 * s;
+      break;
+    }
+
+    case 'swiss-poster': {
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      drawSwissEditorialPoster(ctx, W, H, sceneTime - layer.startTime, p as any);
+      ctx.restore();
+      bboxX = 0;
+      bboxY = 0;
+      bboxW = W;
+      bboxH = H;
       break;
     }
 

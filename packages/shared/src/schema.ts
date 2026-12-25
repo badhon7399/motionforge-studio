@@ -114,6 +114,7 @@ export const FXTypeSchema = z.enum([
   'pull-quote',
   'big-counter',
   'strikethrough-fix',
+  'swiss-poster',
 ]);
 export type FXType = z.infer<typeof FXTypeSchema>;
 

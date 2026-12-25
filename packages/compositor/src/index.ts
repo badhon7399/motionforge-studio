@@ -5,3 +5,4 @@ export * from './renderer.js';
 export * from './captionKitRenderer.js';
 export * from './effectPreviewRenderer.js';
 export * from './cinemaAssets.js';
+export * from './swissPoster.js';
