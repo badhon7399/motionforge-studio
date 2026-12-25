@@ -1,0 +1,17 @@
+{
+  "name": "@motionforge/mcp-server",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "motionforge-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "@motionforge/shared": "1.0.0",
+    "zod": "^3.24.1"
+  }
+}
